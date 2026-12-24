@@ -1,110 +1,70 @@
-# SIH26143 — Marine Oil-Spill Detection, Source Attribution & Alert System
+# Marine Intelligence
 
-A mission-control grade maritime intelligence frontend prototype built for the **Smart India Hackathon (SIH 2026)**.
+A dashboard prototype for finding marine oil spills and working out which ship caused them, even when the ship has switched off its tracking signal.
 
----
+Built as a team entry for Smart India Hackathon 2026, problem statement SIH26143. It is a front-end prototype: **all the data is made up, and there is no satellite processing or AI model in this repository yet.**
 
-## 1. Problem Statement & Scope
+**Live demo:** https://pranathi6093.github.io/SIH26143-Marine-Intelligence/
 
-**Problem Statement ID**: `SIH26143`  
-**Focus Area**: Marine Oil-Spill Detection, Source Attribution & Alert System.
+![Command Center map showing spills, ships and Coast Guard bases around India](docs/images/command-center.jpg)
 
-This platform provides surveillance, detection, and forensic attribution of marine oil spills, with an emphasis on solving the **AIS-missing / dark vessel case**:
+## The problem
 
-- **Standard Workflow**: Oil spill detected &rarr; AIS transponder available &rarr; Spatial-temporal AIS track correlation &rarr; Responsible candidate vessel identified.
-- **Critical USP (Hard Case)**: Oil spill detected &rarr; AIS unavailable / transponder extinguished &rarr; AIS-independent SAR satellite analysis &rarr; Vessel size/feature classification (CFAR) &rarr; Hydrodynamic particle backtracking &rarr; Forensic candidate ranking.
+Ships broadcast their position through a system called AIS. When a spill is found, those records can show which ships were nearby. A ship that wants to avoid blame can turn its AIS off, and then there is no record to check.
 
----
+Our idea was to use radar satellite images, which can show a ship whether or not it is broadcasting. The plan is to trace the oil backwards using wind and currents, estimate each ship's size from the radar image, and rank the likely sources.
 
-## 2. Current Prototype Status
+## What works today
 
-This repository contains the **Foundation & Command Center (Module 1)**:
-- **Architecture**: Single-Page Application (SPA) with zero build steps or heavy framework overhead.
-- **Design Aesthetic**: Dark, precise, technical mission control inspired by naval defense command systems.
-- **Implemented View**: **Command Center** featuring:
-  - Interactive Leaflet map with dark maritime tiles covering the Indian EEZ (Arabian Sea, Bay of Bengal, Indian Ocean).
-  - Custom pulsing radar SVG markers for oil spills.
-  - Heading-oriented vessel markers highlighting AIS-dark vs. AIS-active targets.
-  - Coast Guard response base pins with boom & dispersant readiness metrics.
-  - Active incidents sidebar (`OS-024`, `OS-019`, `OS-011`) with click-to-focus map synchronization.
-  - Slide-in Incident Dossier drawer for `OS-024` with detection telemetry and direct link to attribution analysis.
-  - Map layer toggles (Spills, Vessels, Coast Guard Bases) and tactical legend.
-  - Real-time live UTC clock and aggregate metric strip.
-- **Future Module Containers**: Clean placeholder containers for Modules 2 to 5 (`Spill Monitoring`, `Source Attribution`, `Drift & Risk`, `Alerts & Response`) ready for seamless expansion.
+The **Command Center** page is built:
 
----
+- A map of the waters around India with 3 spills, 12 ships and 5 Coast Guard bases
+- Ships with AIS switched off shown in amber, and the rest in blue
+- A list of active incidents; clicking one moves the map to it and opens its details
+- Popups with details for each spill, ship and base
+- Buttons to show or hide the seabed, nautical, spill, ship and base layers
 
-## 3. Technology Stack
+![Details panel for a spill where the nearby ship has AIS switched off](docs/images/incident.jpg)
 
-- **Markup**: Semantic HTML5
-- **Styling**: Vanilla CSS3 (Custom CSS variables, dark nautical color system, responsive grid)
-- **Logic**: Vanilla JavaScript (ES6 Modules)
-- **Mapping**: Leaflet.js (CartoDB Dark Matter tiles)
-- **Icons**: Lucide Icons (CDN)
-- **Fonts**: Space Grotesk (Headings), Inter (Body), JetBrains Mono (Telemetry)
+The other four pages, **Spill Monitoring**, **Source Attribution**, **Drift & Risk** and **Alerts & Response**, are placeholders that describe what each one would do.
 
----
+## What is simulated
 
-## 4. Project Directory Structure
+- The spills, ships, bases and headline numbers are sample values written in `js/mockData.js`.
+- The confidence and attribution scores are fixed values, not the output of a model.
+- The "system operational" and satellite feed labels are part of the design. Nothing is connected to a live feed.
 
-```
-/
-├── index.html            # Main single-page application shell
-├── css/
-│   └── style.css         # Dark mission-control theme & styling
-├── js/
-│   ├── app.js            # App controller, SPA router, UTC clock, UI events
-│   ├── map.js            # Leaflet engine, animated SVG markers, layer controls
-│   └── mockData.js       # Mock datasets & async API abstraction layer
-├── assets/
-│   ├── images/           # Visual assets
-│   └── icons/            # Tactical iconography
-└── README.md             # Project documentation
-```
+Only the map backgrounds and the clock are live.
 
----
+## Tech stack
 
-## 5. Mock Data & Python Notebook / API Integration
+HTML, CSS and JavaScript with no build step. Leaflet for the map, with Esri, GEBCO and OpenSeaMap layers, and Lucide for icons, loaded from CDNs.
 
-All components consume data exclusively through the asynchronous getter functions in [`js/mockData.js`](file:///c:/Users/prana/Downloads/sih_2026/SIH26143-Marine-Intelligence/js/mockData.js):
+## Running it locally
 
-- `getSpills()`
-- `getIncidentById(id)`
-- `getVessels()`
-- `getResponseStations()`
-- `getStats()`
-- `getAttribution(incidentId)` *(Future ML endpoint)*
-- `getDriftData(incidentId)` *(Future hydrodynamic endpoint)*
-- `getRiskData(incidentId)` *(Future environmental sensitivity endpoint)*
-- `getAlerts()` *(Future dispatch endpoint)*
-
-### To connect a Python Backend / Notebook:
-Replace the Promise resolutions in `js/mockData.js` with standard `fetch()` requests against your Python API (FastAPI, Flask, or Jupyter REST kernel):
-
-```javascript
-// Example future API connection:
-export async function getSpills() {
-  const response = await fetch('http://localhost:8000/api/v1/spills');
-  return response.json();
-}
-```
-
----
-
-## 6. Running Locally
-
-No build tools, npm, or bundlers are required. Run using any local development server:
-
-### Option A: Python Built-in Server
 ```bash
+git clone https://github.com/pranathi6093/SIH26143-Marine-Intelligence.git
+cd SIH26143-Marine-Intelligence
 python -m http.server 8080
 ```
-Then visit [http://localhost:8080](http://localhost:8080) in your browser.
 
-### Option B: Node / npx serve
-```bash
-npx serve .
+Then open http://localhost:8080. It needs a local server because the JavaScript uses modules, and an internet connection for the map, icons and fonts.
+
+## Project structure
+
+```
+index.html         Page layout for all five sections
+css/style.css      Styling
+js/app.js          Navigation, incident list and details panel
+js/map.js          Map, markers and layer buttons
+js/mockData.js     Sample data and the functions that return it
 ```
 
-### Option C: VS Code Live Server
-Right-click `index.html` and select **"Open with Live Server"**.
+The pages read data only through the functions at the end of `js/mockData.js`, so a real backend can replace the sample data there.
+
+## Next steps
+
+- Detect spills and ships in real Sentinel-1 radar images
+- Trace a spill backwards using wind and current data
+- Rank the likely source ships and show the reasons on the Source Attribution page
+- Build the remaining pages
