@@ -189,8 +189,12 @@ body::before {
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
+  background: transparent;
+  border: none;
+  border-left: 3px solid transparent;
   border-radius: 4px;
   color: var(--text-muted);
+  text-align: left;
   text-decoration: none;
   font-family: var(--font-heading);
   font-size: 12px;
@@ -575,6 +579,20 @@ body::before {
   gap: 16px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   pointer-events: auto;
+}
+
+/* Keep the layer bar clear of the incident drawer */
+.command-workspace.drawer-open .map-header-overlay {
+  max-width: calc(100% - var(--drawer-width) - 36px);
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.command-workspace.drawer-open .layer-toggles-bar {
+  flex-wrap: wrap;
+  gap: 6px;
+  border-left: none;
+  padding-left: 0;
 }
 
 .map-title-tag {
@@ -1497,6 +1515,10 @@ body::before {
   .incident-drawer {
     right: 280px;
     width: 320px;
+  }
+  .command-workspace.drawer-open .map-header-overlay,
+  .command-workspace.drawer-open .map-legend-overlay {
+    display: none;
   }
 }
 
